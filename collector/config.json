@@ -1,9 +1,10 @@
 {
+  "_comment": "Ceilings sit at ~60% of used-market median, so the feed surfaces outliers, not market-rate listings. Add or remove jobs freely; keep the total under ~40.",
   "jobs": [
     {
       "source": "ebay",
-      "query": "milwaukee m18 fuel kit",
-      "maxPrice": 400,
+      "query": "iphone 13",
+      "maxPrice": 190,
       "limit": 50,
       "conditionIds": [
         1000,
@@ -17,31 +18,248 @@
         4000,
         5000
       ],
-      "sort": "newlyListed"
+      "sort": "newlyListed",
+      "_note": "iPhone 13 128GB — median $315 used"
     },
     {
       "source": "ebay",
-      "query": "dewalt 20v max xr combo kit",
-      "maxPrice": 400,
-      "limit": 50
+      "query": "airpods pro 2",
+      "maxPrice": 85,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "AirPods Pro (2nd gen) — median $145 used"
     },
     {
       "source": "ebay",
-      "query": "airpods pro 2nd generation",
-      "maxPrice": 200,
-      "limit": 50
+      "query": "macbook air m1",
+      "maxPrice": 260,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "MacBook Air M1 13\" 256GB — median $435 used"
     },
     {
       "source": "ebay",
-      "query": "nintendo switch oled",
-      "maxPrice": 300,
-      "limit": 50
+      "query": "ipad 9",
+      "maxPrice": 100,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "iPad 9th gen 64GB — median $168 used"
     },
     {
       "source": "ebay",
-      "query": "lego star wars sealed retired set",
-      "maxPrice": 500,
-      "limit": 50
+      "query": "sonos one",
+      "maxPrice": 70,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "Sonos One (Gen 2) — median $115 used"
+    },
+    {
+      "source": "ebay",
+      "query": "ps5",
+      "maxPrice": 210,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "PlayStation 5 (Disc) — median $350 used"
+    },
+    {
+      "source": "ebay",
+      "query": "switch oled",
+      "maxPrice": 135,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "Switch OLED — median $228 used"
+    },
+    {
+      "source": "ebay",
+      "query": "xbox series x",
+      "maxPrice": 190,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "Xbox Series X — median $320 used"
+    },
+    {
+      "source": "ebay",
+      "query": "steam deck oled",
+      "maxPrice": 240,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "Steam Deck OLED 512GB — median $400 used"
+    },
+    {
+      "source": "ebay",
+      "query": "m18 fuel hammer drill",
+      "maxPrice": 145,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "M18 FUEL Hammer Drill Kit 2904-22 — median $245 used"
+    },
+    {
+      "source": "ebay",
+      "query": "m18 5.0 battery",
+      "maxPrice": 45,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "M18 XC5.0 Battery 48-11-1850 — median $72 used"
+    },
+    {
+      "source": "ebay",
+      "query": "dck299",
+      "maxPrice": 155,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "20V MAX XR 2-Tool Combo DCK299 — median $255 used"
+    },
+    {
+      "source": "ebay",
+      "query": "xt269",
+      "maxPrice": 135,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed",
+      "_note": "18V LXT Combo XT269M — median $225 used"
     }
   ]
 }
