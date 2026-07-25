@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>FlipRadar — AI Flipping Deal Hunter</title>
+  <meta name="description" content="A seven-agent pipeline that identifies items, prices them against comps, calculates net profit and ROI after fees, scores the risk, and tells you buy or skip." />
+  <meta name="theme-color" content="#07100c" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" href="icons/favicon-64.png" sizes="64x64" type="image/png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <span class="sweep"></span><span class="blip"></span>
+    </span>
+    <div>
+      <h1>FLIP<span>RADAR</span></h1>
+      <p class="sub">Seven agents. One verdict: buy or skip.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="scanBtn" class="btn btn-primary">⚡ Run scan</button>
+    <button id="clearBoardBtn" class="btn btn-ghost">Clear board</button>
+    <button id="installBtn" class="btn btn-ghost" hidden>Install</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab is-on" data-view="radar" role="tab">Radar</button>
+  <button class="tab" data-view="sources" role="tab">Sources</button>
+  <button class="tab" data-view="comps" role="tab">Comp Book</button>
+  <button class="tab" data-view="filters" role="tab">Filters</button>
+  <button class="tab" data-view="playbook" role="tab">Playbook</button>
+  <button class="tab" data-view="pipeline" role="tab">Pipeline</button>
+</nav>
+
+<main>
+
+  <!-- ============================ RADAR ============================ -->
+  <section id="view-radar" class="view is-on">
+    <div class="kpis">
+      <div class="kpi"><b id="kpiScanned">0</b><span>listings scanned</span></div>
+      <div class="kpi kpi-good"><b id="kpiPass">0</b><span>cleared your filters</span></div>
+      <div class="kpi"><b id="kpiNet">$0</b><span>net profit on the board</span></div>
+      <div class="kpi"><b id="kpiRoi">—</b><span>median ROI of passers</span></div>
+    </div>
+
+    <div class="board-head">
+      <div class="seg" id="viewFilter">
+        <button class="seg-btn is-on" data-show="pass">Buy signals</button>
+        <button class="seg-btn" data-show="all">Everything scanned</button>
+        <button class="seg-btn" data-show="watch">Near misses</button>
+      </div>
+      <label class="sortby">
+        Rank by
+        <select id="sortBy">
+          <option value="score">Opportunity score</option>
+          <option value="net">Net profit</option>
+          <option value="roi">ROI</option>
+          <option value="speed">Speed of sale</option>
+          <option value="risk">Lowest risk</option>
+          <option value="price">Cheapest ask</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="table-wrap">
+      <table class="deals" id="dealsTable">
+        <thead>
+          <tr>
+            <th>Score</th><th>Product</th><th>Marketplace</th><th class="num">Ask</th>
+            <th class="num">Market value</th><th class="num">Net profit</th><th class="num">ROI</th>
+            <th class="num">Confidence</th><th>Sell on</th><th>Listing</th><th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody id="dealsBody"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="dealsEmpty">
+      Nothing on the board yet. Open <b>Sources</b> to paste real listings, or hit
+      <b>Run scan</b> to push the demo market through the pipeline.
+    </p>
+  </section>
+
+  <!-- =========================== SOURCES =========================== -->
+  <section id="view-sources" class="view">
+    <div class="card">
+      <h2>📋 Paste listings</h2>
+      <p class="note">
+        Copy a listing out of any marketplace app and paste it here — one listing per
+        block, blank line between blocks. The parser pulls the price, condition,
+        distance and location out of whatever shape the text is in.
+      </p>
+      <textarea id="pasteBox" rows="8" placeholder="Milwaukee M18 Fuel hammer drill kit 2904-22 | $150 | Northside 6 mi
+Used twice on a bathroom remodel. Two 5.0 batteries, charger, hard case.
+
+PS5 disc edition - $230 - 11 miles
+Adult owned, no box, one controller and all cables."></textarea>
+      <div class="row">
+        <button id="pasteScanBtn" class="btn btn-primary">Run these through the pipeline</button>
+        <button id="pasteClearBtn" class="btn btn-ghost">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧪 Demo market</h2>
+      <p class="note">
+        A synthetic local market so you can see the whole pipeline work before you
+        connect anything. Prices and distances jitter on every scan.
+        <b>These are not real listings.</b>
+      </p>
+      <label class="inline">Listings per scan <input type="number" id="demoCount" min="1" max="22" value="10" /></label>
+      <div class="row"><button id="demoScanBtn" class="btn btn-primary">Scan the demo market</button></div>
+    </div>
+
+    <div class="card">
+      <h2>🔌 JSON feed</h2>
+      <p class="note">
+        This is the bridge to real data. Point it at any URL returning
+        <code>[{title, price, …}]</code> or <code>{listings:[…]}</code> with CORS headers —
+        your own collector, an official API client you run server-side, or a licensed feed.
+        Everything downstream works identically.
+      </p>
+      <label class="inline">Feed URL <input type="url" id="feedUrl" placeholder="https://your-collector.example.com/listings.json" /></label>
+      <div class="row">
+        <button id="feedScanBtn" class="btn btn-primary">Fetch &amp; scan</button>
+        <button id="feedSchemaBtn" class="btn btn-ghost">Show schema</button>
+      </div>
+      <pre id="feedSchema" class="schema" hidden>{
+  "listings": [
+    {
+      "id": "abc123",                       // optional, dedupes across scans
+      "title": "Milwaukee M18 Fuel 2904-22",
+      "price": 150,
+      "body": "Used twice. Two 5.0 batteries...",
+      "marketplace": "fbm",
+      "location": "Northside",
+      "distanceMi": 6,
+      "condition": "excellent",             // new|likenew|excellent|good|fair|parts
+      "photos": 4,
+      "url": "https://...",
+      "postedAt": "2026-07-25T14:02:00Z"
+    }
+  ]
+}</pre>
+    </div>
+
+    <div class="card card-muted">
+      <h2>Why there's no one-click Facebook button</h2>
+      <p class="note">
+        FlipRadar runs entirely in your browser. It can't read these platforms directly —
+        the browser blocks cross-origin reads and their terms forbid scraping. Rather than
+        ship buttons that quietly return nothing, here's the honest wiring for each:
+      </p>
+      <ul class="unavail" id="unavailList"></ul>
+    </div>
+  </section>
+
+  <!-- ============================ COMPS ============================ -->
+  <section id="view-comps" class="view">
+    <div class="card">
+      <h2>Record a sold comp</h2>
+      <p class="note">
+        Your own sold prices outrank every built-in estimate. Two comps on an item and the
+        Market Value agent switches to your numbers and raises its confidence.
+      </p>
+      <div class="grid2">
+        <label>Item
+          <input id="compName" list="catalogList" placeholder="Start typing — e.g. AirPods Pro" />
+          <datalist id="catalogList"></datalist>
+        </label>
+        <label>Sold price <input type="number" id="compPrice" min="0" step="1" placeholder="145" /></label>
+        <label>Condition
+          <select id="compCond"></select>
+        </label>
+        <label>Sold on
+          <select id="compPlatform"></select>
+        </label>
+        <label>Days to sell <input type="number" id="compDays" min="0" placeholder="6" /></label>
+        <label>Date <input type="date" id="compDate" /></label>
+      </div>
+      <div class="row">
+        <button id="compAddBtn" class="btn btn-primary">Add comp</button>
+        <button id="compExportBtn" class="btn btn-ghost">Export JSON</button>
+        <label class="btn btn-ghost file">Import JSON<input type="file" id="compImport" accept="application/json" hidden /></label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Your comps <span class="chip" id="compCount">0</span></h2>
+      <div id="compList" class="comp-list"></div>
+    </div>
+  </section>
+
+  <!-- =========================== FILTERS =========================== -->
+  <section id="view-filters" class="view">
+    <div class="card">
+      <h2>Buy thresholds</h2>
+      <p class="note">Agent 7 only alerts you when a deal clears every one of these.</p>
+      <div class="grid2">
+        <label>Minimum ROI <span class="unit">%</span><input type="number" id="fMinRoi" min="0" step="5" /></label>
+        <label>Minimum net profit <span class="unit">$</span><input type="number" id="fMinNet" min="0" step="5" /></label>
+        <label>Maximum purchase price <span class="unit">$</span><input type="number" id="fMaxPrice" min="0" step="25" /></label>
+        <label>Maximum driving distance <span class="unit">mi</span><input type="number" id="fMaxDist" min="0" step="5" /></label>
+        <label>Minimum confidence <span class="unit">/100</span><input type="number" id="fMinConf" min="0" max="100" step="5" /></label>
+        <label>Minimum opportunity score <span class="unit">/100</span><input type="number" id="fMinScore" min="0" max="100" step="5" /></label>
+        <label>Maximum risk score <span class="unit">/100</span><input type="number" id="fMaxRisk" min="0" max="100" step="5" /></label>
+        <label>Sales tax on purchase <span class="unit">%</span><input type="number" id="fTax" min="0" step="0.25" /></label>
+        <label>Excluded keywords <input id="fExclude" placeholder="damaged, parts only, missing" /></label>
+      </div>
+      <label class="check"><input type="checkbox" id="fShip" /> Allow shipped resale (uncheck for local-pickup flips only)</label>
+      <label class="check"><input type="checkbox" id="fNotify" /> Browser notification the moment a deal passes</label>
+    </div>
+
+    <div class="card">
+      <h2>Accepted conditions</h2>
+      <div class="pills" id="condPills"></div>
+    </div>
+
+    <div class="card">
+      <h2>Categories on the radar</h2>
+      <div class="pills" id="catPills"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ranker weights</h2>
+      <p class="note">What the 0–100 opportunity score is actually made of. Total is normalized, so pull whichever lever matters to you.</p>
+      <div id="weightSliders" class="weights"></div>
+      <div class="row"><button id="resetBtn" class="btn btn-ghost">Reset everything to defaults</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Fee &amp; shipping model</h2>
+      <p class="note">What Agent 4 subtracts before it calls anything profit. Verify against your own last payout — venues change these.</p>
+      <div class="table-wrap">
+        <table class="fees" id="feeTable">
+          <thead><tr><th>Venue</th><th>Fee on a $200 sale</th><th class="num">Price index</th><th class="num">Payout</th><th>Notes</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== PLAYBOOK =========================== -->
+  <section id="view-playbook" class="view">
+    <p class="lead">
+      The categories that consistently produce margin — with the demand numbers the
+      ranker uses, the month-by-month price curve, and the thing that actually goes
+      wrong in each one.
+    </p>
+    <div id="playbookGrid" class="playbook"></div>
+  </section>
+
+  <!-- ========================== PIPELINE =========================== -->
+  <section id="view-pipeline" class="view">
+    <p class="lead">Seven agents, each one a pure function with its own input and output. Swap any single one without touching the others.</p>
+    <ol class="pipeline" id="pipelineList"></ol>
+    <div class="card card-muted">
+      <h2>What this app does and doesn't do</h2>
+      <ul class="note plain">
+        <li><b>Does:</b> identify products from messy seller text, price them against comps you control, subtract real fees and shipping, score counterfeit/recall/scam/seasonality risk, rank everything 0–100, and gate alerts on your thresholds.</li>
+        <li><b>Doesn't:</b> scrape Facebook, Craigslist, OfferUp, or eBay. A browser page can't, and their terms don't allow it. Feed it listings by paste or through the JSON adapter.</li>
+        <li><b>Estimates, not quotes:</b> every comp band, fee, and sell-through number is a seeded model input you can edit. Record your own sold comps and the numbers get sharply better.</li>
+        <li><b>Private:</b> everything stays in this browser's localStorage. No account, no server, no telemetry.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<!-- ========================= DEAL DRAWER ========================== -->
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-scrim" data-close></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Deal detail">
+    <button class="drawer-x" data-close aria-label="Close">✕</button>
+    <div id="drawerBody"></div>
+  </aside>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<footer class="foot">
+  <p>Everything on-device. Estimates, not appraisals — verify before cash changes hands.</p>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/agents.js"></script>
+<script src="js/sources.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
