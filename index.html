@@ -124,10 +124,11 @@ Adult owned, no box, one controller and all cables."></textarea>
     <div class="card">
       <h2>🔌 JSON feed</h2>
       <p class="note">
-        This is the bridge to real data. Point it at any URL returning
-        <code>[{title, price, …}]</code> or <code>{listings:[…]}</code> with CORS headers —
-        your own collector, an official API client you run server-side, or a licensed feed.
-        Everything downstream works identically.
+        This is the bridge to real data, and it's already wired up: the box below points at
+        <code>feed/listings.json</code>, which the included collector fills from eBay's official
+        API on an hourly schedule. Point it anywhere else that returns
+        <code>[{title, price, …}]</code> or <code>{listings:[…]}</code> and everything downstream
+        works identically. See <code>collector/README.md</code> to switch it on.
       </p>
       <label class="inline">Feed URL <input type="url" id="feedUrl" placeholder="https://your-collector.example.com/listings.json" /></label>
       <div class="row">

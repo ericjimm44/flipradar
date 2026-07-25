@@ -26,12 +26,18 @@ So the input side is an adapter interface with one method,
 | Adapter | What it does |
 | --- | --- |
 | **📋 Paste** | Copy a listing out of any app, paste the text. The parser pulls out price, condition, distance, location, and URL from whatever shape the text is in. One listing per blank-line-separated block. |
-| **🔌 JSON feed** | Any URL returning `[{title, price, …}]` or `{listings:[…]}` with CORS headers. **This is where real data plugs in** — your own collector, an official API client you run server-side, a licensed feed, a webhook dump. Everything downstream is identical. |
+| **🔌 JSON feed** | Pre-wired to `feed/listings.json`, which [the included collector](collector/README.md) fills from eBay's official API on an hourly schedule. Point it at any other URL returning `[{title, price, …}]` or `{listings:[…]}` and everything downstream is identical. |
 | **🧪 Demo market** | A synthetic local market so the whole pipeline is provable with nothing connected. Prices and distances jitter on each scan. Clearly labeled DEMO everywhere it appears. |
 
-The Sources tab lists each platform you might want and the honest wiring for it —
-which have real APIs (eBay's Browse API, behind an OAuth credential that must never
-live in a public page), which have none, and which route through your own collector.
+**Automated collection lives in [`collector/`](collector/README.md)** — a
+dependency-free Node script driven by GitHub Actions. It reads eBay's official
+Browse API (free, no user login) and any RSS/Atom feed you point it at, then
+writes `feed/listings.json` for the app to poll from the same origin. No server,
+no CORS, no cost.
+
+Facebook Marketplace, OfferUp and Mercari have no legitimate automated path —
+no API, login-walled, and scraping breaks their terms. Those stay on the paste
+adapter, and the collector README says so plainly rather than pretending.
 
 ---
 
@@ -138,7 +144,8 @@ pipeline runs headlessly — the test file loads the same three browser files in
 a Node `vm`. No dependencies, no framework:
 
 ```sh
-node test/pipeline.test.js
+node test/pipeline.test.js     # the agent pipeline
+node collector/test.js         # the collector (no network, no credentials)
 ```
 
 It hand-checks the profit arithmetic against known values, verifies the max-offer

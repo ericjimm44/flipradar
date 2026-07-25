@@ -1,0 +1,47 @@
+{
+  "jobs": [
+    {
+      "source": "ebay",
+      "query": "milwaukee m18 fuel kit",
+      "maxPrice": 400,
+      "limit": 50,
+      "conditionIds": [
+        1000,
+        1500,
+        2000,
+        2010,
+        2020,
+        2030,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "sort": "newlyListed"
+    },
+    {
+      "source": "ebay",
+      "query": "dewalt 20v max xr combo kit",
+      "maxPrice": 400,
+      "limit": 50
+    },
+    {
+      "source": "ebay",
+      "query": "airpods pro 2nd generation",
+      "maxPrice": 200,
+      "limit": 50
+    },
+    {
+      "source": "ebay",
+      "query": "nintendo switch oled",
+      "maxPrice": 300,
+      "limit": 50
+    },
+    {
+      "source": "ebay",
+      "query": "lego star wars sealed retired set",
+      "maxPrice": 500,
+      "limit": 50
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+name: Collect listings
+
+# Runs the collector on a schedule and commits the resulting feed. Pages
+# then serves feed/listings.json from the same origin as the app, so the
+# browser needs no CORS and you need no server.
+#
+# Before this can work, add two repository secrets:
+#   Settings → Secrets and variables → Actions → New repository secret
+#     EBAY_CLIENT_ID       your eBay App ID     (developer.ebay.com)
+#     EBAY_CLIENT_SECRET   your eBay Cert ID
+#
+# It will not run until collector/config.json exists (copy the example).
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly, off the hour so we're not in the stampede
+  workflow_dispatch:        # and a "Run workflow" button for on-demand runs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check the collector is configured
+        id: check
+        run: |
+          if [ ! -f collector/config.json ]; then
+            echo "collector/config.json missing — copy collector/config.example.json and commit it."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Collect
+        if: steps.check.outputs.configured == 'true'
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: node collector/collect.js
+
+      - name: Commit the feed if it changed
+        if: steps.check.outputs.configured == 'true'
+        run: |
+          if git diff --quiet -- feed/listings.json; then
+            echo "feed unchanged — nothing to commit"
+            exit 0
+          fi
+          git config user.name  "flipradar-collector"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add feed/listings.json
+          git commit -m "Update listings feed [skip ci]"
+          git push

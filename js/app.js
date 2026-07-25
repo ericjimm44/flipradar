@@ -563,7 +563,9 @@
     $("#feedSchemaBtn").addEventListener("click", () => {
       const el = $("#feedSchema"); el.hidden = !el.hidden;
     });
-    $("#feedUrl").value = state.feedUrl;
+    // Default to the collector's own feed, which Pages serves from this
+    // same origin — no CORS, no server, nothing to type.
+    $("#feedUrl").value = state.feedUrl || new URL("feed/listings.json", location.href).href;
 
     // Comp book.
     $("#compAddBtn").addEventListener("click", addComp);
